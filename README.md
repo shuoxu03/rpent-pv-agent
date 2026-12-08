@@ -35,4 +35,6 @@ To recreate the GPU setup, check out [RPent](https://github.com/RLinf/RPent) and
 
 ## Credits and license
 
-Built on [RPent](https://github.com/RLinf/RPent), [AgenticRoboRL](https://arxiv.org/abs/2610.28589), [Robometer](https://github.com/robometer/robometer), SAM3, Pi0.5, and LIBERO-PRO. Source is available under the [Apache 2.0 license](LICENSE). Upstream attribution is retained in [NOTICE](NOTICE). Public results contain only suite, task, initial-state, duration, and success fields.
+This project builds on [Harness VLA](https://arxiv.org/abs/2607.08448) ([RPent code](https://github.com/RLinf/RPent)) and [AgenticRoboRL](https://arxiv.org/abs/2610.28589) ([code](https://github.com/xinxinliu-ai/AgenticRoboRL)). The project code and upstream patches are distributed under [Apache 2.0](LICENSE), with attribution in [NOTICE](NOTICE). AI coding agents generated substantial parts of the implementation and documentation.
+
+The model checkpoints and simulator assets are obtained separately under their publishers' terms. The evaluation used AgenticRoboRL's `rl-v006`, [RLinf Pi0.5](https://huggingface.co/RLinf/RLinf-Pi05-LIBERO-130-fullshot-SFT), [Meta SAM3](https://huggingface.co/facebook/sam3), and [the LIBERO-tuned Robometer checkpoint](https://huggingface.co/jesbu1/robometer-4b-fft-libero). The public CSV reports this project's own simulation runs.

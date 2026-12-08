@@ -1,8 +1,14 @@
 diff --git a/robots/libero/prompt_bundle.py b/robots/libero/prompt_bundle.py
-index f3c8334..736565e 100644
+index f3c8334..50611bd 100644
 --- a/robots/libero/prompt_bundle.py
 +++ b/robots/libero/prompt_bundle.py
-@@ -19,6 +19,7 @@ from __future__ import annotations
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -19,6 +20,7 @@ from __future__ import annotations
  from collections.abc import Mapping
  
  from robots.libero.prompts import explore as explore_parts
@@ -10,7 +16,7 @@ index f3c8334..736565e 100644
  from robots.libero.prompts import local_eval as local_eval_parts
  from robots.libero.prompts import system as system_parts
  from robots.libero.prompts import user as user_parts
-@@ -29,6 +30,8 @@ def system_prompt(variables: Mapping[str, object] | None = None) -> PromptNode:
+@@ -29,6 +31,8 @@ def system_prompt(variables: Mapping[str, object] | None = None) -> PromptNode:
      """Assemble the LIBERO system prompt for the selected run mode."""
      if (variables or {}).get("mode", "eval") == "explore":
          return explore_parts.system_prompt()
@@ -19,7 +25,7 @@ index f3c8334..736565e 100644
      if (variables or {}).get("memory_profile", "hf") == "local":
          return local_eval_parts.system_prompt()
      return {
-@@ -53,10 +56,13 @@ def system_prompt(variables: Mapping[str, object] | None = None) -> PromptNode:
+@@ -53,10 +57,13 @@ def system_prompt(variables: Mapping[str, object] | None = None) -> PromptNode:
  
  def user_prompt(variables: Mapping[str, object] | None = None) -> PromptNode:
      """Assemble the LIBERO user prompt tree."""
@@ -35,10 +41,16 @@ index f3c8334..736565e 100644
  
  
 diff --git a/robots/libero/robot_spec.py b/robots/libero/robot_spec.py
-index e6eff17..dcebbec 100644
+index e6eff17..d1e48ff 100644
 --- a/robots/libero/robot_spec.py
 +++ b/robots/libero/robot_spec.py
-@@ -116,6 +116,7 @@ def get_toolkit(
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -116,6 +117,7 @@ def get_toolkit(
      mode: str = "evaluation",
      attempts_per_session: int = 0,
      state_output_dir: Path | str | None = None,
@@ -46,7 +58,7 @@ index e6eff17..dcebbec 100644
  ):
      """Return the LIBERO toolkit (common tools + LIBERO primitives)."""
      from robots.libero.toolkit import LiberoToolkit
-@@ -126,6 +127,7 @@ def get_toolkit(
+@@ -126,6 +128,7 @@ def get_toolkit(
          mode=mode,
          attempts_per_session=attempts_per_session,
          state_output_dir=state_output_dir,
@@ -54,7 +66,7 @@ index e6eff17..dcebbec 100644
      )
  
  
-@@ -192,6 +194,14 @@ def _add_cli_args(parser: argparse.ArgumentParser, use_dashboard: bool) -> None:
+@@ -192,6 +195,14 @@ def _add_cli_args(parser: argparse.ArgumentParser, use_dashboard: bool) -> None:
          "(protocol=http|socket, defaults to http). "
          "If unset, a local SAM3 server is spawned.",
      )
@@ -69,7 +81,7 @@ index e6eff17..dcebbec 100644
      parser.add_argument(
          "--cuda-device",
          type=int,
-@@ -219,6 +229,14 @@ def _parse_config(args: argparse.Namespace) -> RunConfig:
+@@ -219,6 +230,14 @@ def _parse_config(args: argparse.Namespace) -> RunConfig:
          raise ValueError("--explore cannot be used with --memory-profile hf")
      if explore and args.explore_sessions <= 0:
          raise ValueError("--explore-sessions must be greater than 0")
@@ -84,7 +96,7 @@ index e6eff17..dcebbec 100644
      memory_profile = requested_profile or ("local" if explore else "hf")
      if memory_profile == "hf" and args.memory_dir is not None:
          raise ValueError("--memory-dir requires --memory-profile local or --explore")
-@@ -241,6 +259,7 @@ def _parse_config(args: argparse.Namespace) -> RunConfig:
+@@ -241,6 +260,7 @@ def _parse_config(args: argparse.Namespace) -> RunConfig:
          "recipe_tag": recipe_tag,
          "mode": "explore" if explore else "eval",
          "memory_profile": memory_profile,
@@ -93,10 +105,16 @@ index e6eff17..dcebbec 100644
          "reference_tag": f"{args.suite.replace('libero_', '')}_t{args.task}_s0",
          # Per-cell inbox: parallel explore runs must not append to a shared file.
 diff --git a/robots/libero/toolkit.py b/robots/libero/toolkit.py
-index 69154c3..0f1b8da 100644
+index 69154c3..d6be7c4 100644
 --- a/robots/libero/toolkit.py
 +++ b/robots/libero/toolkit.py
-@@ -49,10 +49,13 @@ class LiberoToolkit(Toolkit):
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -49,10 +50,13 @@ class LiberoToolkit(Toolkit):
          mode: str = "evaluation",
          attempts_per_session: int = 0,
          state_output_dir: Path | str | None = None,
@@ -110,7 +128,7 @@ index 69154c3..0f1b8da 100644
          if mode not in {"evaluation", "exploration"}:
              raise ValueError(f"unsupported LIBERO toolkit mode: {mode!r}")
          self._mode = mode
-@@ -67,6 +70,30 @@ class LiberoToolkit(Toolkit):
+@@ -67,6 +71,30 @@ class LiberoToolkit(Toolkit):
      # ------------------------------------------------------------------
      # Registration
      # ------------------------------------------------------------------
@@ -142,10 +160,16 @@ index 69154c3..0f1b8da 100644
          # These read-only handlers need the run's EnvState bound in. Every
          # other spec binds to a primitive-driver method and captures state by
 diff --git a/rpent/cli/dashboard.py b/rpent/cli/dashboard.py
-index b2acf01..d483eb1 100644
+index b2acf01..aadf702 100644
 --- a/rpent/cli/dashboard.py
 +++ b/rpent/cli/dashboard.py
-@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -29,7 +30,7 @@ from typing import TYPE_CHECKING, Any
  
  from rpent.cli.main import _handoff_message, _serialize_messages
  from rpent.dashboard.events import RunStartedEvent
@@ -154,7 +178,7 @@ index b2acf01..d483eb1 100644
  from rpent.robots import get_toolkit
  from rpent.utils.logging import get_logger, init_output_dir
  from rpent.utils.resources import ensure_resources
-@@ -104,6 +104,7 @@ def run_dashboard_session(
+@@ -104,6 +105,7 @@ def run_dashboard_session(
      if (
          not getattr(args, "explore", False)
          and getattr(args, "memory_profile", "hf") == "hf"
@@ -162,7 +186,7 @@ index b2acf01..d483eb1 100644
      ):
          ensure_resources(robot_spec)
      state = DashboardState(
-@@ -235,6 +236,9 @@ def _run_dashboard_task(
+@@ -235,6 +237,9 @@ def _run_dashboard_task(
                              0,
                          ),
                          state_output_dir=state_output_dir,
@@ -172,7 +196,7 @@ index b2acf01..d483eb1 100644
                      )
                  else:
                      toolkit = get_toolkit(
-@@ -257,6 +261,7 @@ def _run_dashboard_task(
+@@ -257,6 +262,7 @@ def _run_dashboard_task(
                          claude_code_max_budget_usd=args.claude_code_max_budget_usd,
                          dashboard_events=state,
                          no_images=args.no_images,
@@ -181,10 +205,16 @@ index b2acf01..d483eb1 100644
                      result = planner.solve(
                          system_prompt=system_prompt,
 diff --git a/rpent/cli/main.py b/rpent/cli/main.py
-index 5c208be..e007115 100644
+index 5c208be..dff1f99 100644
 --- a/rpent/cli/main.py
 +++ b/rpent/cli/main.py
-@@ -52,7 +52,11 @@ from rpent.dashboard.events import (
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -52,7 +53,11 @@ from rpent.dashboard.events import (
      NullDashboardEventSink,
      RunStartedEvent,
  )
@@ -197,7 +227,7 @@ index 5c208be..e007115 100644
  from rpent.robots import enumerate_robots, get_robot_spec, get_toolkit
  from rpent.utils.logging import get_logger, init_output_dir
  from rpent.utils.resources import ensure_resources
-@@ -143,6 +147,27 @@ def _build_argparser() -> argparse.ArgumentParser:
+@@ -143,6 +148,27 @@ def _build_argparser() -> argparse.ArgumentParser:
      )
      ap.add_argument("--max-turns", type=int, default=100)
      ap.add_argument("--max-tokens", type=int, default=8192)
@@ -225,7 +255,7 @@ index 5c208be..e007115 100644
      ap.add_argument(
          "--reasoning-effort",
          choices=REASONING_EFFORTS,
-@@ -278,6 +303,7 @@ def _start_continuation_session(
+@@ -278,6 +304,7 @@ def _start_continuation_session(
          claude_code_max_budget_usd=args.claude_code_max_budget_usd,
          dashboard_events=dashboard_events,
          no_images=args.no_images,
@@ -233,7 +263,7 @@ index 5c208be..e007115 100644
      )
      system_prompt = prompt_bundle.render(
          "system",
-@@ -346,7 +372,9 @@ def main() -> int:
+@@ -346,7 +373,9 @@ def main() -> int:
  
      # Preserve the original HF-backed evaluation behavior by default.
      memory_profile = getattr(args, "memory_profile", "hf")
@@ -244,7 +274,7 @@ index 5c208be..e007115 100644
          ensure_resources(robot_spec)
      else:
          logger.info("resources: using local %s memory profile", memory_profile)
-@@ -366,6 +394,7 @@ def main() -> int:
+@@ -366,6 +395,7 @@ def main() -> int:
          claude_code_max_budget_usd=args.claude_code_max_budget_usd,
          dashboard_events=dashboard_events,
          no_images=args.no_images,
@@ -252,7 +282,7 @@ index 5c208be..e007115 100644
      )
      prompt_bundle = robot_spec.prompts
      prompt_vars = {**prompt_vars, "output_dir": output_dir}
-@@ -406,6 +435,7 @@ def main() -> int:
+@@ -406,6 +436,7 @@ def main() -> int:
      # --- agent loop --------------------------------------------------------
      t0 = time.time()
      finish_result, messages, agent_error = None, [], None
@@ -260,7 +290,7 @@ index 5c208be..e007115 100644
      stats: dict = {}
      first_user_msg: str | None = user_msg
      if await_first_prompt is not None:
-@@ -453,6 +483,7 @@ def main() -> int:
+@@ -453,6 +484,7 @@ def main() -> int:
                          0,
                      ),
                      state_output_dir=state_output_dir,
@@ -268,7 +298,7 @@ index 5c208be..e007115 100644
                  )
              else:
                  toolkit = get_toolkit(
-@@ -512,6 +543,8 @@ def main() -> int:
+@@ -512,6 +544,8 @@ def main() -> int:
          **task_desc,
          "model": args.model,
          "elapsed_s": round(elapsed, 1),
@@ -278,10 +308,16 @@ index 5c208be..e007115 100644
          "stats": stats,
          "messages": _serialize_messages(messages),
 diff --git a/rpent/planner/api_loop.py b/rpent/planner/api_loop.py
-index 20ae484..64d8557 100644
+index 20ae484..15abb54 100644
 --- a/rpent/planner/api_loop.py
 +++ b/rpent/planner/api_loop.py
-@@ -88,9 +88,11 @@ class ApiAgentLoop:
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -88,9 +89,11 @@ class ApiAgentLoop:
          *,
          dashboard_events: DashboardEventSink,
          timeout_s: int | None = None,
@@ -293,7 +329,7 @@ index 20ae484..64d8557 100644
          self._max_tokens = max_tokens
          self._dashboard_events = dashboard_events
          self._no_images = no_images
-@@ -368,7 +370,9 @@ class ApiAgentLoop:
+@@ -368,7 +371,9 @@ class ApiAgentLoop:
              self._model,
              instructions=system_prompt or None,
              tools=_build_tools(toolkit, no_images=self._no_images),
@@ -304,7 +340,7 @@ index 20ae484..64d8557 100644
              capabilities=[
                  Thinking(effort=thinking_effort),
                  ProcessHistory(processor=_prune_history_images),
-@@ -624,9 +628,28 @@ class _ApiDashboardSession:
+@@ -624,9 +629,28 @@ class _ApiDashboardSession:
                      await self._control.tool_completed(self)
  
  
@@ -334,7 +370,7 @@ index 20ae484..64d8557 100644
  
      if isinstance(model, AnthropicModel):
          return AnthropicModelSettings(
-@@ -634,8 +657,9 @@ def _build_model_settings(model: Model, max_tokens: int) -> ModelSettings:
+@@ -634,8 +658,9 @@ def _build_model_settings(model: Model, max_tokens: int) -> ModelSettings:
              anthropic_cache_instructions=True,
              anthropic_cache_tool_definitions=True,
              anthropic_cache_messages=True,
@@ -345,7 +381,7 @@ index 20ae484..64d8557 100644
  
  
  def _prune_history_images(messages: list[ModelMessage]) -> list[ModelMessage]:
-@@ -719,13 +743,16 @@ def _api_error_text(error: Exception, *, no_images: bool) -> str:
+@@ -719,13 +744,16 @@ def _api_error_text(error: Exception, *, no_images: bool) -> str:
  def _build_tools(toolkit: Toolkit, *, no_images: bool = False) -> list[Tool]:
      """Build the API-only image reader plus pydantic-ai toolkit wrappers."""
      image_reader = _make_image_reader(toolkit.state, no_images=no_images)
@@ -364,10 +400,16 @@ index 20ae484..64d8557 100644
                  json_schema=spec.get("input_schema")
                  or {"type": "object", "properties": {}},
 diff --git a/rpent/planner/base.py b/rpent/planner/base.py
-index 6033cd5..df85ef9 100644
+index 6033cd5..f68e03c 100644
 --- a/rpent/planner/base.py
 +++ b/rpent/planner/base.py
-@@ -19,7 +19,7 @@ from __future__ import annotations
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -19,7 +20,7 @@ from __future__ import annotations
  import os
  import queue
  from pathlib import Path
@@ -376,7 +418,7 @@ index 6033cd5..df85ef9 100644
  
  from rpent.dashboard.events import DashboardEventSink
  from rpent.dashboard.interaction import DashboardInteractionPort
-@@ -114,6 +114,22 @@ class Planner(Protocol):
+@@ -114,6 +115,22 @@ class Planner(Protocol):
  # ---------------------------------------------------------------------------
  
  
@@ -399,7 +441,7 @@ index 6033cd5..df85ef9 100644
  def build_planner(
      planner_type: str,
      *,
-@@ -128,6 +144,8 @@ def build_planner(
+@@ -128,6 +145,8 @@ def build_planner(
      claude_code_max_budget_usd: float | None = None,
      dashboard_events: DashboardEventSink,
      no_images: bool = False,
@@ -408,7 +450,7 @@ index 6033cd5..df85ef9 100644
  ):
      """Build a planner for the given backend, resolving credentials from env vars."""
      # Imports are deferred to avoid a circular import: api_loop / claude_code /
-@@ -165,7 +183,28 @@ def build_planner(
+@@ -165,7 +184,28 @@ def build_planner(
                  kwargs["base_url"] = base_url
              return provider_cls(**kwargs)
  
@@ -438,7 +480,7 @@ index 6033cd5..df85ef9 100644
          api_timeout_s = planner_timeout_s
          if api_timeout_s is None:
              api_timeout_s = int(os.environ.get("CELL_TIMEOUT_S", "1200"))
-@@ -176,6 +215,7 @@ def build_planner(
+@@ -176,6 +216,7 @@ def build_planner(
              dashboard_events=dashboard_events,
              no_images=no_images,
              timeout_s=api_timeout_s,
@@ -447,10 +489,16 @@ index 6033cd5..df85ef9 100644
      if planner_type == "claude_code":
          from rpent.planner.claude_code import ClaudeCodePlanner
 diff --git a/rpent/planner/utils/http_mcp_server.py b/rpent/planner/utils/http_mcp_server.py
-index 2102503..11af317 100644
+index 2102503..77a544b 100644
 --- a/rpent/planner/utils/http_mcp_server.py
 +++ b/rpent/planner/utils/http_mcp_server.py
-@@ -89,6 +89,7 @@ def _strip_mcp_prefix(name: str) -> str:
+@@ -1,4 +1,5 @@
+ # Copyright 2026 The RPent Authors.
++# Modified for the RPent process-verification evaluation project.
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -89,6 +90,7 @@ def _strip_mcp_prefix(name: str) -> str:
  def _build_asgi_app(toolkit: Toolkit) -> Any:
      """Build a raw ASGI3 app wrapping an MCP ``Server`` + streamable HTTP."""
      mcp_app: Server = Server(SERVER_NAME, version="0.1.0")
@@ -458,7 +506,7 @@ index 2102503..11af317 100644
  
      @mcp_app.list_tools()
      async def _list_tools() -> list[types.Tool]:
-@@ -106,9 +107,10 @@ def _build_asgi_app(toolkit: Toolkit) -> Any:
+@@ -106,9 +108,10 @@ def _build_asgi_app(toolkit: Toolkit) -> Any:
      @mcp_app.call_tool()
      async def _call_tool(name: str, arguments: dict[str, Any]) -> types.CallToolResult:
          lookup = _strip_mcp_prefix(name)

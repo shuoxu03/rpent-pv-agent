@@ -7,3 +7,16 @@ This repository contains or adapts code from:
   (the changes are listed in patches/rpent/README.md); sft/rpent/replay_build.py imports RPent.
 - CaP-X (https://github.com/capgym/cap-x), MIT License: harnesses/capx_libero/run_episode.py imports and configures
   CaP-X at run time; no CaP-X file is copied or modified.
+
+RPent Process Verification
+
+The preceding notice is reproduced from AgenticRoboRL at
+ca9eaaf7f6b7cda4c6be30c12e0381e6531d17b7. Its paths refer to that upstream repository.
+
+The RPent patch and evaluation prompt adaptations are based on RPent
+(https://github.com/RLinf/RPent), revision f70d720ea45b8938b191258b38aa227265b177c7.
+Copyright 2026 The RPent Authors. Licensed under the Apache License, Version 2.0.
+The patch marks the changes in the individual upstream files.
+
+The planner training adaptations build on AgenticRoboRL's rl/train_rl.py
+and related training utilities from its pinned revision.
