@@ -1,0 +1,89 @@
+# 2xL40S Disaggregated Baseline Harness for AgenticRoboRL + RPent on LIBERO-PRO
+# GPU 0 (planner_gpu): vLLM Qwen3.5-9B exclusively (no PCIe TP=2 overhead!)
+# GPU 1 (env_gpu):     Pi0.5 VLA + SAM3 + 4 parallel headless MuJoCo EGL LIBERO-PRO workers
+#
+# Required environment variables (sourced from /root/rivermind-data/env_vars.sh):
+#   RPENT_DIR        /root/rivermind-data/workspace/RPent-f70d720
+#   RPENT_ENV        /root/rivermind-data/envs/rpent
+#   PLANNER_ENV      /root/rivermind-data/envs/planner
+#   TRAIN_ENV        /root/rivermind-data/envs/train
+#   PI05_CHECKPOINT  /root/rivermind-data/models/RLinf-Pi05-LIBERO-130-fullshot-SFT
+#   SAM3_CHECKPOINT  /root/rivermind-data/models/sam3/sam3.pt
+#   PV_PROJECT_DIR   /root/rivermind-data/workspace/rpent-pv-agent
+
+name: rpent_libero_2xl40s_baseline
+adapter: rpent_libero
+tasks: eval_tasks_200.jsonl
+group_size: 4
+episodes_parallel: 4
+proxy_port: "{proxy_port}"
+
+model:
+  url: http://127.0.0.1:{model_port}
+  serve_cmd: >-
+    CUDA_VISIBLE_DEVICES={planner_gpu} $PLANNER_ENV/bin/vllm serve {weights}
+    --served-model-name {weights}
+    --host 127.0.0.1 --port {model_port}
+    --tensor-parallel-size 1
+    --max-model-len 65536 --max-num-seqs 4
+    --gpu-memory-utilization 0.88
+    --limit-mm-per-prompt.video 0 --limit-mm-per-prompt.image 96
+    --enable-prefix-caching --enable-auto-tool-choice --generation-config auto
+    --tool-call-parser qwen3_coder --reasoning-parser qwen3
+  ready_timeout_s: 1200
+
+services:
+  - name: pi05
+    cmd: >-
+      PI05_CHECKPOINT_PATH=$PI05_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.pi05_vla_server
+      --transport http --host 127.0.0.1 --port {vla_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: sam3
+    cmd: >-
+      SAM3_CHECKPOINT_PATH=$SAM3_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.sam3_server
+      --transport http --host 127.0.0.1 --port {sam3_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+
+episode:
+  dir: "local/{suite}/task_{task:02d}/seed_{init_id:03d}/attempt_{attempt:02d}"
+  cwd: $RPENT_DIR
+  timeout_s: 1200
+  env:
+    MUJOCO_GL: egl
+    PYOPENGL_PLATFORM: egl
+    OPENAI_API_KEY: EMPTY
+    RPENT_PV_ENABLE: "0"
+  cmd: >-
+    $RPENT_ENV/bin/python -m rpent.cli.main --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns 40 --max-tokens 16384 --planner-timeout-s 900
+    --temperature 1.0 --top-p 1.0 --presence-penalty 0.0
+    --generation-seed $((({round} + 1) * 100000 + {attempt}))
+
+eval:
+  direct: true
+  cmd: >-
+    $RPENT_ENV/bin/python -m rpent.cli.main --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns 40 --max-tokens 16384 --planner-timeout-s 900
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407
+
+build:
+  turns_per_episode: 12
+  args: ["--max-output-tokens", "12000", "--max-total-tokens", "48000", "--drop-post-success"]
+
+train:
+  cwd: $PV_PROJECT_DIR
+  cmd: >-
+    $TRAIN_ENV/bin/torchrun --nproc_per_node 2 rl_pv/train_rl_lora.py
+    --samples {samples} --model_path {weights} --ref_files {weights0}
+    --output_dir {new_weights} --lr 2e-5 --global_batch 32 --lora_r 16 --lora_alpha 32
+    --ce_chunk 1024 --max_steps 40

@@ -1,0 +1,99 @@
+# 2xL40S Disaggregated Process-Verified + Early-Stop + LoRA RL Harness (Ours)
+# GPU 0 (planner_gpu): vLLM Qwen3.5-9B (BF16/FP8)
+# GPU 1 (env_gpu):     Pi0.5 VLA (~8GB) + SAM3 (~4GB) + Robometer-4B Verifier (~9GB) + 4x MuJoCo EGL (~5GB)
+
+name: rpent_libero_2xl40s_pv_ours
+adapter: rpent_libero_pv
+tasks: eval_tasks_200.jsonl
+group_size: 4
+episodes_parallel: 4
+proxy_port: "{proxy_port}"
+
+model:
+  url: http://127.0.0.1:{model_port}
+  serve_cmd: >-
+    CUDA_VISIBLE_DEVICES={planner_gpu} $PLANNER_ENV/bin/vllm serve {weights}
+    --served-model-name {weights}
+    --host 127.0.0.1 --port {model_port}
+    --tensor-parallel-size 1
+    --max-model-len 65536 --max-num-seqs 4
+    --gpu-memory-utilization 0.88
+    --limit-mm-per-prompt.video 0 --limit-mm-per-prompt.image 96
+    --enable-prefix-caching --enable-auto-tool-choice --generation-config auto
+    --tool-call-parser qwen3_coder --reasoning-parser qwen3
+  ready_timeout_s: 1200
+
+services:
+  - name: pi05
+    cmd: >-
+      PI05_CHECKPOINT_PATH=$PI05_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.pi05_vla_server
+      --transport http --host 127.0.0.1 --port {vla_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: sam3
+    cmd: >-
+      SAM3_CHECKPOINT_PATH=$SAM3_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.sam3_server
+      --transport http --host 127.0.0.1 --port {sam3_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: verifier
+    cmd: >-
+      CUDA_VISIBLE_DEVICES={env_gpu} $VERIFIER_ENV/bin/python $PV_PROJECT_DIR/verifier/robometer_service.py
+      --model-path $ROBOMETER_CHECKPOINT
+      --lora-path "$ROBOMETER_LORA_PATH"
+      --host 127.0.0.1 --port {verifier_port}
+    ready_url: http://127.0.0.1:{verifier_port}/health
+    ready_timeout_s: 600
+
+episode:
+  dir: "local/{suite}/task_{task:02d}/seed_{init_id:03d}/attempt_{attempt:02d}"
+  cwd: $RPENT_DIR
+  timeout_s: 1200
+  env:
+    MUJOCO_GL: egl
+    PYOPENGL_PLATFORM: egl
+    OPENAI_API_KEY: EMPTY
+    PYTHONPATH: "$PV_PROJECT_DIR:$RPENT_DIR"
+    RPENT_PV_ENABLE: "1"
+    RPENT_VERIFIER_URL: "http://127.0.0.1:{verifier_port}"
+    RPENT_EARLY_STOP: "{early_stop}"
+    RPENT_STALL_DELTA: "{stall_delta}"
+    RPENT_STALL_PATIENCE: "2"
+    RPENT_MAX_RETRIES_BEFORE_ESCALATE: "2"
+    RPENT_MEMORY_MODE: "{memory_mode}"
+    RPENT_MEMORY_ROOT: "$RPENT_MEMORY_DIR"
+    RPENT_DISABLE_REPLAN: "{disable_replan}"
+    RPENT_SKILL_POLICY: "{skill_policy}"
+    RPENT_ALT_VLA_URL: "{alt_vla_url}"
+  cmd: >-
+    $RPENT_ENV/bin/python $PV_PROJECT_DIR/skill_api/rpent_pv_runner.py --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns {max_turns} --max-tokens 16384 --planner-timeout-s 900
+    --temperature 1.0 --top-p 1.0 --presence-penalty 0.0
+    --generation-seed $((({round} + 1) * 100000 + {attempt}))
+
+eval:
+  direct: true
+  cmd: >-
+    $RPENT_ENV/bin/python $PV_PROJECT_DIR/skill_api/rpent_pv_runner.py --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns {max_turns} --max-tokens 16384 --planner-timeout-s 900
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407
+
+build:
+  turns_per_episode: 12
+  args: ["--max-output-tokens", "12000", "--max-total-tokens", "48000", "--drop-post-success"]
+
+train:
+  cwd: $PV_PROJECT_DIR
+  cmd: >-
+    $TRAIN_ENV/bin/torchrun --nproc_per_node 2 rl_pv/train_rl_lora.py
+    --samples {samples} --model_path {weights} --ref_files {weights0}
+    --output_dir {new_weights} --lr 2e-5 --global_batch 32 --lora_r 16 --lora_alpha 32
+    --ce_chunk 1024 --max_steps 40

@@ -1,0 +1,66 @@
+# V3 Flagship Condition A: Official Paper-Protocol Baseline (rl-v006) on LIBERO-PRO Hard-4
+# Exact official RPent evaluation protocol: --max-turns 100 --max-tokens 32768 --planner-timeout-s 7200
+# Identical 1xL40S FP8 vLLM serving configuration across Cond A, Cond B, and Cond C for fair latency comparison.
+name: v3_hard4_baseline
+adapter: rpent_libero
+tasks: v3_tasks_hard4.jsonl
+group_size: 2
+episodes_parallel: 8
+proxy_port: "{proxy_port}"
+
+model:
+  url: http://127.0.0.1:{model_port}
+  serve_cmd: >-
+    CUDA_VISIBLE_DEVICES={planner_gpu} $PLANNER_ENV/bin/vllm serve {weights}
+    --served-model-name {weights}
+    --host 127.0.0.1 --port {model_port}
+    --tensor-parallel-size 1
+    --quantization fp8
+    --max-model-len 196608 --max-num-seqs 8
+    --gpu-memory-utilization 0.88
+    --limit-mm-per-prompt.video 0 --limit-mm-per-prompt.image 128
+    --enable-prefix-caching --enable-auto-tool-choice --generation-config auto
+    --tool-call-parser qwen3_coder --reasoning-parser qwen3
+  ready_timeout_s: 1200
+
+services:
+  - name: pi05
+    cmd: >-
+      PI05_CHECKPOINT_PATH=$PI05_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.pi05_vla_server
+      --transport http --host 127.0.0.1 --port {vla_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: sam3
+    cmd: >-
+      SAM3_CHECKPOINT_PATH=$SAM3_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.sam3_server
+      --transport http --host 127.0.0.1 --port {sam3_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+
+episode:
+  dir: "local/{suite}/task_{task:02d}/seed_{init_id:03d}/attempt_{attempt:02d}"
+  cwd: $RPENT_DIR
+  timeout_s: 7500
+  env:
+    MUJOCO_GL: egl
+    PYOPENGL_PLATFORM: egl
+    OPENAI_API_KEY: EMPTY
+  cmd: >-
+    $RPENT_ENV/bin/python -m rpent.cli.main --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns 100 --max-tokens 32768 --planner-timeout-s 7200
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407
+
+eval:
+  direct: true
+  cmd: >-
+    $RPENT_ENV/bin/python -m rpent.cli.main --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns 100 --max-tokens 32768 --planner-timeout-s 7200
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407

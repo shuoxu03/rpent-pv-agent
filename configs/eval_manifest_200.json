@@ -1,0 +1,1031 @@
+{
+  "name": "libero_pro_paired_200",
+  "description": "Balanced 8-suite LIBERO-PRO paired evaluation manifest (8 suites x 5 tasks x 5 eval seeds = 200 episodes)",
+  "suites": [
+    "libero_spatial_task",
+    "libero_spatial_swap",
+    "libero_object_task",
+    "libero_object_swap",
+    "libero_goal_task",
+    "libero_goal_swap",
+    "libero_10_task",
+    "libero_10_swap"
+  ],
+  "selected_tasks": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "eval_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "total_episodes": 200,
+  "episodes": [
+    {
+      "suite": "libero_spatial_task",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_task",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_spatial_swap",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_task",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_object_swap",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_task",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_goal_swap",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_task",
+      "task": 8,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 0,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 0,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 0,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 0,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 0,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 2,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 2,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 2,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 2,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 2,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 4,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 4,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 4,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 4,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 4,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 6,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 6,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 6,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 6,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 6,
+      "seed": 5
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 8,
+      "seed": 1
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 8,
+      "seed": 2
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 8,
+      "seed": 3
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 8,
+      "seed": 4
+    },
+    {
+      "suite": "libero_10_swap",
+      "task": 8,
+      "seed": 5
+    }
+  ]
+}

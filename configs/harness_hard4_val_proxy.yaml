@@ -1,0 +1,105 @@
+# Disjoint Validation / Offline RFT Collector (val_init_ids = 45+, ZERO test leakage!)
+# Uses recording proxy (`direct: false`) so every turn is recorded in `rl_turns/turn_*.json.gz`
+# AND runs Robometer-4B in logging mode (`early_stop=0`) to calibrate tau* (FP <= 5%).
+name: hard4_val_proxy_collector
+adapter: rpent_libero
+tasks: eval_tasks_hard4.jsonl
+group_size: 4
+episodes_parallel: 8
+proxy_port: "{proxy_port}"
+
+model:
+  url: http://127.0.0.1:{model_port}
+  serve_cmd: >-
+    CUDA_VISIBLE_DEVICES={planner_gpu} $PLANNER_ENV/bin/vllm serve {weights}
+    --served-model-name {weights}
+    --host 127.0.0.1 --port {model_port}
+    --tensor-parallel-size 1
+    --quantization fp8
+    --max-model-len 98304 --max-num-seqs 8
+    --gpu-memory-utilization 0.88
+    --limit-mm-per-prompt.video 0 --limit-mm-per-prompt.image 96
+    --enable-prefix-caching --enable-auto-tool-choice --generation-config auto
+    --tool-call-parser qwen3_coder --reasoning-parser qwen3
+  ready_timeout_s: 1200
+
+services:
+  - name: pi05
+    cmd: >-
+      PI05_CHECKPOINT_PATH=$PI05_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.pi05_vla_server
+      --transport http --host 127.0.0.1 --port {vla_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: sam3
+    cmd: >-
+      SAM3_CHECKPOINT_PATH=$SAM3_CHECKPOINT $RPENT_ENV/bin/python -m rpent.robots.components.sam3_server
+      --transport http --host 127.0.0.1 --port {sam3_port} --cuda-device {env_gpu}
+    ready_timeout_s: 900
+  - name: verifier
+    cmd: >-
+      CUDA_VISIBLE_DEVICES={env_gpu} $VERIFIER_ENV/bin/python $PV_PROJECT_DIR/verifier/robometer_service.py
+      --model-path $ROBOMETER_CHECKPOINT
+      --host 127.0.0.1 --port {verifier_port}
+    ready_url: http://127.0.0.1:18500/health
+    ready_timeout_s: 600
+
+episode:
+  dir: "local/{suite}/task_{task:02d}/seed_{init_id:03d}/attempt_{attempt:02d}"
+  cwd: $RPENT_DIR
+  timeout_s: 660
+  env:
+    MUJOCO_GL: egl
+    PYOPENGL_PLATFORM: egl
+    OPENAI_API_KEY: EMPTY
+  cmd: >-
+    PYTHONPATH=$PV_PROJECT_DIR:$RPENT_DIR
+    RPENT_PV_ENABLE=1
+    RPENT_VERIFIER_URL=http://127.0.0.1:{verifier_port}
+    RPENT_EARLY_STOP={early_stop}
+    RPENT_STALL_DELTA={stall_delta}
+    RPENT_STALL_PATIENCE=2
+    RPENT_MAX_RETRIES_BEFORE_ESCALATE=2
+    RPENT_EP_VERIFY_EVERY=2
+    RPENT_MEMORY_MODE=none
+    RPENT_DISABLE_REPLAN=0
+    RPENT_SKILL_POLICY=pi05
+    RPENT_ALT_VLA_URL=
+    $RPENT_ENV/bin/python $PV_PROJECT_DIR/skill_api/rpent_pv_runner.py --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns {max_turns} --max-tokens 4096 --planner-timeout-s 480
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407
+
+eval:
+  direct: false
+  cmd: >-
+    PYTHONPATH=$PV_PROJECT_DIR:$RPENT_DIR
+    RPENT_PV_ENABLE=1
+    RPENT_VERIFIER_URL=http://127.0.0.1:{verifier_port}
+    RPENT_EARLY_STOP={early_stop}
+    RPENT_STALL_DELTA={stall_delta}
+    RPENT_STALL_PATIENCE=2
+    RPENT_MAX_RETRIES_BEFORE_ESCALATE=2
+    RPENT_EP_VERIFY_EVERY=2
+    RPENT_MEMORY_MODE=none
+    RPENT_DISABLE_REPLAN=0
+    RPENT_SKILL_POLICY=pi05
+    RPENT_ALT_VLA_URL=
+    $RPENT_ENV/bin/python $PV_PROJECT_DIR/skill_api/rpent_pv_runner.py --robot libero --libero-type pro
+    --suite {suite} --task {task} --seed {init_id} --output-dir {episode_dir} --cuda-device {env_gpu}
+    --base-url {model_url}
+    --vla-endpoint http://127.0.0.1:{vla_port} --sam3-endpoint http://127.0.0.1:{sam3_port}
+    --planner api --model openai-chat:{weights} --knowledge-profile proven
+    --no-send-back-thinking --reasoning-effort low
+    --max-turns {max_turns} --max-tokens 4096 --planner-timeout-s 480
+    --temperature 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5 --generation-seed 3407
+
+build:
+  turns_per_episode: 16
+  args: ["--max-output-tokens", "12000", "--max-total-tokens", "44000", "--drop-post-success"]
+
+train:
+  cwd: $PV_PROJECT_DIR
+  cmd: "echo 'Offline RFT invoked directly via train_rft_dpo_lora.py'"
